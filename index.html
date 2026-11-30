@@ -124,6 +124,9 @@ function fresh(){const b={};BEI.forEach(k=>b[k]={title:'',marks:Array(10).fill(0
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.app!=='reflexions-radar')S=fresh();
 const UI={view:'spider',cmp:null,qsf:0,evB:null,step:1};
+const PAL=[['#13235B','Navy (Standard)'],['#0059FF','Blau'],['#0B1B53','Dunkelblau'],['#FF9B30','Orange'],['#DEF428','Gelbgrün'],['#761E2A','Bordeaux'],['#005046','Dunkelgrün'],['#5A5D66','Grau']];
+const ST=()=>S.style||(S.style={main:null,per:Array(10).fill(null)});
+const MAIN=()=>ST().main||NAVY,COL=i=>ST().per[i]||MAIN(),GAIN=()=>ST().main||ORANGE,GCOL=i=>ST().per[i]||GAIN();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)}
 const today=()=>new Date().toISOString().slice(0,10);
@@ -152,18 +155,20 @@ function labels(cy){let o='';NAMES.forEach((n,i)=>{const deg=-90+36*i,a=deg*Math
 function chart(o){const top=o.title?92:0,cy=top+405,H=top+880;let g='';
  const ringNote='Ringe von innen nach aussen: 1 Beschreiben · 2 Beschreibende Reflexion · 3 Dialogische Reflexion · 4 Kritischer Diskurs';
  if(o.view==='kuchen'||o.mode==='count'){
-  const W=(i,r0,r1,c)=>{if(r1>r0+0.01)g+='<path d="'+wedge(cy,i,r0,r1)+'" fill="'+c+'"/>'};
-  for(let i=0;i<10;i++){W(i,0,R,'#FFFFFF');
-   if(o.mode==='self'||o.mode==='count')W(i,0,o.vals[i]*STEP,NAVY);
-   if(o.mode==='eval'){const b=o.before[i],a=o.after[i],m=Math.min(a,b);W(i,0,m*STEP,VOR);W(i,m*STEP,a*STEP,ORANGE);W(i,a*STEP,b*STEP,'#E3E5EC')}}
-  for(let i=0;i<10;i++)for(let k=1;k<=4;k++)g+='<path d="'+wedge(cy,i,(k-1)*STEP,k*STEP)+'" fill="none" stroke="#2B2B30" stroke-width="1"/>';
+  const W=(i,r0,r1,c,op)=>{if(r1>r0+0.01)g+='<path d="'+wedge(cy,i,r0,r1)+'" fill="'+c+'"'+(op?' fill-opacity="'+op+'"':'')+'/>'};
+  for(let i=0;i<10;i++){W(i,0,R,'#FFFFFF');W(i,0,R,o.mode==='eval'?'#9DA8CC':COL(i),0.14);
+   if(o.mode==='self'||o.mode==='count')W(i,0,o.vals[i]*STEP,COL(i));
+   if(o.mode==='eval'){const b=o.before[i],a=o.after[i],m=Math.min(a,b);W(i,0,m*STEP,VOR);W(i,m*STEP,a*STEP,GCOL(i));W(i,a*STEP,b*STEP,'#D5D8E2')}}
+  for(let k=1;k<=4;k++)g+='<circle cx="'+CX+'" cy="'+cy+'" r="'+(k*STEP)+'" fill="none" stroke="#FFFFFF" stroke-width="2"/>';
+  for(let i=0;i<10;i++)g+='<path d="M'+CX+' '+cy+' L'+f(pt(cy,-108+36*i,R))+'" stroke="#FFFFFF" stroke-width="2.5"/>';
+  g+='<circle cx="'+CX+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#9A9EAA" stroke-width="1.5"/>';
   if(o.mode==='self'&&o.cmp)o.cmp.forEach((v,i)=>{if(v>0){const r=v*STEP;g+='<path d="M'+f(pt(cy,-106+36*i,r))+' A'+r+' '+r+' 0 0 1 '+f(pt(cy,-74+36*i,r))+'" fill="none" stroke="#5A5D66" stroke-width="6"/>'}});
  }else{
   for(let k=1;k<=4;k++)g+='<path d="M'+poly(cy,Array(10).fill(k))+' Z" fill="none" stroke="'+GRID+'" stroke-width="1"/>';
   for(let i=0;i<10;i++)g+='<path d="M'+CX+' '+cy+' L'+f(pt(cy,-90+36*i,R))+'" stroke="'+GRID+'" stroke-width="1"/>';
-  if(o.mode==='self'){g+='<path d="M'+poly(cy,o.vals)+' Z" fill="'+NAVY+'" fill-opacity="0.25" stroke="'+NAVY+'" stroke-width="2.5"/>';
+  if(o.mode==='self'){g+='<path d="M'+poly(cy,o.vals)+' Z" fill="'+MAIN()+'" fill-opacity="0.25" stroke="'+MAIN()+'" stroke-width="2.5"/>';
    if(o.cmp)g+='<path d="M'+poly(cy,o.cmp)+' Z" fill="none" stroke="#5A5D66" stroke-width="3"/>'}
-  if(o.mode==='eval'){g+='<path d="M'+poly(cy,o.after)+' Z" fill="'+ORANGE+'" fill-opacity="0.45" stroke="#D97A12" stroke-width="2.5"/>';
+  if(o.mode==='eval'){g+='<path d="M'+poly(cy,o.after)+' Z" fill="'+GAIN()+'" fill-opacity="0.45" stroke="'+GAIN()+'" stroke-width="2.5"/>';
    g+='<path d="M'+poly(cy,o.before)+' Z" fill="'+VOR+'" fill-opacity="0.75" stroke="#5D6A99" stroke-width="2"/>'}
  }
  g+=labels(cy);
@@ -210,7 +215,7 @@ function expItems(){const it=[['stand','Aktuelle Selbsteinschätzung','Selbstein
  it.push(['gesamt','Portfolio-Überblick (Gesamtbild)','Portfolio-Ueberblick']);if(devOpts())it.push(['entw','Entwicklung seit dem Start','Entwicklung']);
  if(S.assessments.length)it.push(['tabelle','Tabelle aller Einschätzungen','Tabelle_Einschaetzungen']);return it}
 function itemSvg(k){if(k==='stand')return chart(selfOpts('Selbsteinschätzung'));
- if(k.startsWith('eval:')){const b=k.slice(5),[v,n]=evPair(b);const lg=[[VOR,'vorher'],[ORANGE,'dazugewonnen']];if(UI.view==='kuchen'&&v.vals.some((x,i)=>x>n.vals[i]))lg.push(['#E3E5EC','tiefer eingeschätzt']);
+ if(k.startsWith('eval:')){const b=k.slice(5),[v,n]=evPair(b);const lg=[[VOR,'vorher'],[GAIN(),'dazugewonnen']];if(UI.view==='kuchen'&&v.vals.some((x,i)=>x>n.vals[i]))lg.push(['#E3E5EC','tiefer eingeschätzt']);
   return chart({mode:'eval',view:UI.view,before:v.vals,after:n.vals,legend:lg,title:'Evaluation Beitrag '+b+' · vorher '+fmt(v.date)+', nachher '+fmt(n.date)})}
  if(k==='gesamt')return chart(countOpts('Portfolio-Überblick · Standardfelder im Fokus'));
  if(k==='entw'){const o=devOpts();return chart(Object.assign(o,{title:'Entwicklung seit dem Start · '+o.sub}))}
@@ -232,14 +237,14 @@ const A={
  del(id,ev){ev.stopPropagation();if(!confirm('Diese Einschätzung löschen?'))return;S.assessments=S.assessments.filter(a=>a.id!==id);
   BEI.forEach(b=>{const x=S.beitraege[b];if(x.vorher===id)x.vorher=null;if(x.nachher===id)x.nachher=null});if(UI.cmp===id)UI.cmp=null;save();render()},
  saveAssess(){const sel=document.getElementById('anlass').value,date=document.getElementById('datum').value||today();
-  addAssess(S.draft,date,sel);save();render();toast('Einschätzung gespeichert. Portfolio-Datei regelmässig sichern.')},
+  addAssess(S.draft,date,sel);save();render();toast(sel.startsWith('vor|')?'Gespeichert. Am Ende des Beitrags unter «Was hat sich verändert?» die zweite Einschätzung erfassen.':'Einschätzung gespeichert. Portfolio-Datei regelmässig sichern.')},
  load(id){const a=byId(id);if(a&&confirm('Werte dieser Einschätzung in die aktuelle Eingabe übernehmen?')){S.draft=a.vals.slice();save();render()}},
  qsf(i){UI.qsf=i;render()},
  qset(k,v){S.q[k]=v;save();render()},
  qtake(i){const v=qsug(i);if(v!==null){S.draft[i]=v;save();render();toast('Standardfeld '+(i+1)+': '+v+' '+LBL[v])}},
  cycle(b,i){const m=S.beitraege[b].marks;m[i]=(m[i]+1)%3;save();render()},
  title(b,v){S.beitraege[b].title=v;save()},
- evB(b){UI.evB=b;render()},
+ evB(b){UI.evB=b;UI.evEdit=null;render()},
  evSel(which,v){S.beitraege[UI.evB][which]=v?+v:null;save();render()},
  current(b){S.current=b;save();render()},
  step(n){UI.step=n;if(n===4){S.onboarded=true;save();location.hash='#stand';return}render()},
@@ -257,6 +262,13 @@ const A={
  exAll(on){expItems().forEach(x=>{UI.ex=UI.ex||{};UI.ex[x[0]]=on});render()},
  exGo(){const ks=expItems().map(x=>x[0]).filter(k=>UI.ex&&UI.ex[k]);doExport(ks,UI.exFmt||'jpeg')},
  openExport(k){UI.ex={};if(k)UI.ex[k]=true;else expItems().forEach(x=>UI.ex[x[0]]=true);location.hash='#export'},
+ stT(i){UI.stT=i;render()},
+ stC(c){const st=ST();if(UI.stT==null||UI.stT<0)st.main=c;else st.per[UI.stT]=c;save();render()},
+ stReset(){S.style={main:null,per:Array(10).fill(null)};save();render()},
+ evSet(k,i,v){UI.evD[k][i]=v;render()},
+ evSave(ph){const b=UI.evB,k=b+ph,d=document.getElementById('evdate');addAssess(UI.evD[k],(d&&d.value)||today(),ph+'|'+b);delete UI.evD[k];UI.evEdit=null;save();render();toast(ph==='vor'?'Beginn gespeichert. Am Ende des Beitrags hier die zweite Einschätzung erfassen.':'Gespeichert. Der Vergleich ist bereit.')},
+ evEdit(){UI.evEdit=UI.evB;delete UI.evD[UI.evB+'nach'];render()},
+ evCancel(){UI.evEdit=null;render()},
  oldFile(){UI.fileMode='old';document.getElementById('file').click()},
  copyCode(id){const a=id&&byId(id);const t=a?oldCode(a.vals,a.date):oldCode(S.draft,today());dlBlob(new Blob([t],{type:'application/json'}),'reflexions-radar_einschaetzung_'+(a?a.date:today())+'.json');toast('Einschätzung als Datei gespeichert (auch im bisherigen Tool lesbar).')},
 };
@@ -267,7 +279,7 @@ document.getElementById('file').addEventListener('change',e=>{const file=e.targe
 
 /* ---------- Hilfen ---------- */
 function qsug(i){const v=[0,1,2,3].map(j=>S.q[i+'-'+j]).filter(x=>x!==undefined);if(!v.length)return null;return Math.round(v.reduce((a,b)=>a+b,0)/v.length)}
-function selfOpts(title){const c=UI.cmp&&byId(UI.cmp);const lg=[[NAVY,'aktuell']];if(c)lg.push(['#5A5D66','früher: '+aFull(c),true]);
+function selfOpts(title){const c=UI.cmp&&byId(UI.cmp);const lg=[[MAIN(),'aktuell']];if(c)lg.push(['#5A5D66','früher: '+aFull(c),true]);
  return {mode:'self',view:UI.view,vals:S.draft,cmp:c?c.vals:null,title,legend:lg}}
 function evPair(b){const x=S.beitraege[b],list=sorted();
  let v=x.vorher&&byId(x.vorher),n=x.nachher&&byId(x.nachher);
@@ -275,12 +287,12 @@ function evPair(b){const x=S.beitraege[b],list=sorted();
  if(!n)n=list.slice().reverse().find(a=>a.beitrag===b&&a.phase==='nach')||null;
  return [v,n]}
 function evalOpts(){const[v,n]=evPair(UI.evB);if(!v||!n)return null;
- const lg=[[VOR,'vorher'],[ORANGE,'dazugewonnen']];if(UI.view==='kuchen'&&v.vals.some((x,i)=>x>n.vals[i]))lg.push(['#E3E5EC','tiefer eingeschätzt']);
+ const lg=[[VOR,'vorher'],[GAIN(),'dazugewonnen']];if(UI.view==='kuchen'&&v.vals.some((x,i)=>x>n.vals[i]))lg.push(['#E3E5EC','tiefer eingeschätzt']);
  return {mode:'eval',view:UI.view,before:v.vals,after:n.vals,legend:lg,sub:'vorher '+fmt(v.date)+', nachher '+fmt(n.date),v,n}}
 function counts(){return NAMES.map((_,i)=>BEI.filter(b=>S.beitraege[b].marks[i]===2).length)}
-function countOpts(title){return {mode:'count',vals:counts(),title,legend:[[NAVY,'im Fokus eines Beitrags']]}}
+function countOpts(title){return {mode:'count',vals:counts(),title,legend:[[MAIN(),'im Fokus eines Beitrags']]}}
 function devOpts(){const l=sorted();if(l.length<2)return null;const v=l[0],n=l[l.length-1];
- return {mode:'eval',view:UI.view,before:v.vals,after:n.vals,legend:[[VOR,'erste Einschätzung'],[ORANGE,'dazugewonnen']],sub:fmt(v.date)+' bis '+fmt(n.date),v,n}}
+ return {mode:'eval',view:UI.view,before:v.vals,after:n.vals,legend:[[VOR,'erste Einschätzung'],[GAIN(),'dazugewonnen']],sub:fmt(v.date)+' bis '+fmt(n.date),v,n}}
 const viewSeg=()=>'<div class="seg"><button class="'+(UI.view==='spider'?'on':'')+'" onclick="A.view(\'spider\')">Spider</button><button class="'+(UI.view==='kuchen'?'on':'')+'" onclick="A.view(\'kuchen\')">Kuchendiagramm</button></div>';
 const xbtn=k=>'<div class="flex noprint" style="justify-content:center;margin-top:8px"><button class="btn sec small" onclick="A.dl(\''+k+'\',\'jpeg\')">Als JPEG</button><button class="btn sec small" onclick="A.dl(\''+k+'\',\'pdf\')">Als PDF</button><button class="back" onclick="A.openExport(\''+k+'\')">weitere Exporte</button></div>';
 const bar=()=>'<div class="topbar noprint"><button class="back" onclick="A.go(\'#start\')">← Start</button><span class="links"><button class="back" onclick="A.exportFile()">Portfolio-Datei speichern</button><button class="back" onclick="A.importFile()">Portfolio-Datei laden</button><button class="back" onclick="A.openExport()">Exportieren (JPEG, PDF)</button></span></div>';
@@ -300,6 +312,13 @@ function anlassOpts(def){const o=[];BEI.forEach(b=>{o.push(['vor|'+b,'Beginn Bei
 function addAssess(vals,date,sel){let beitrag=null,phase=null;if(sel&&sel!=='frei'){[phase,beitrag]=sel.split('|')}
  const a={id:Date.now(),date,beitrag,phase,vals:vals.slice()};S.assessments.push(a);
  if(beitrag){const x=S.beitraege[beitrag];if(phase==='vor')x.vorher=a.id;else x.nachher=a.id;S.current=S.current||beitrag}return a}
+function styleBlock(){const st=ST();const t=UI.stT==null?-1:UI.stT;const cur=t<0?(st.main||''):(st.per[t]||'');
+ return '<details class="card noprint"'+(UI.stOpen?' open':'')+' ontoggle="UI.stOpen=this.open"><summary style="font-size:14px">Farben anpassen</summary>'+
+ '<p class="muted">Eine Farbe für alles oder pro Standardfeld eine eigene. Farben pro Standardfeld zeigt das Kuchendiagramm; der Spider nutzt die Hauptfarbe.</p>'+
+ '<div class="flex"><select onchange="A.stT(+this.value)"><option value="-1"'+(t<0?' selected':'')+'>Alle Standardfelder</option>'+NAMES.map((n,i)=>'<option value="'+i+'"'+(t===i?' selected':'')+'>Standardfeld '+(i+1)+(st.per[i]?' ●':'')+'</option>').join('')+'</select></div>'+
+ '<div class="flex" style="margin-top:10px;gap:8px">'+PAL.map(p=>'<button title="'+p[1]+'" onclick="A.stC(\''+p[0]+'\')" style="width:34px;height:34px;border-radius:2px;cursor:pointer;background:'+p[0]+';border:'+(cur.toUpperCase()===p[0]?'3px solid #1C1C1E':'1px solid #C9CBD3')+'"></button>').join('')+
+ '<label class="flex muted" style="gap:6px">eigene Farbe<input type="color" value="'+(cur||MAIN())+'" onchange="A.stC(this.value)" style="width:40px;height:34px;padding:0;border:1px solid #C9CBD3"></label></div>'+
+ '<div class="flex" style="margin-top:8px"><button class="back" onclick="A.stC(null)">'+(t<0?'Hauptfarbe zurücksetzen':'Standardfeld '+(t+1)+' zurücksetzen')+'</button><button class="back" onclick="A.stReset()">alle Farben zurücksetzen</button></div></details>'}
 function oldBlock(def,withTake){return '<details class="card noprint"'+(UI.oldOpen?' open':'')+' ontoggle="UI.oldOpen=this.open"><summary style="font-size:14px">Einschätzung aus dem bisherigen Reflexions-Radar</summary>'+
  '<p class="muted">Gespeicherte Datei aus dem bisherigen Tool laden oder den Text-Code einfügen, etwa <code>{"r":[2.5,1.5,…],"d":"12.3.2026"}</code>. Halbe Werte wie 2.5 bleiben erhalten. Zuerst den Anlass wählen.</p>'+
  '<textarea id="oldcode" rows="3" placeholder="Gespeicherten Text hier einfügen…"></textarea>'+
@@ -334,7 +353,7 @@ function pStand(){const hist=sorted();const cur=S.current;
  '<p class="muted" style="margin:10px 0 0">Vor und nach jedem Beitrag eine Einschätzung speichern. Daraus entsteht der Vergleich unter «Was hat sich verändert?».</p></div>'+
  '<div class="card"><h3>Gespeicherte Einschätzungen</h3>'+(hist.length?'<p class="muted" style="margin:0 0 8px">Anklicken blendet die Einschätzung zum Vergleich ein.</p><div class="hist">'+
  hist.slice().reverse().map(a=>'<div class="it'+(UI.cmp===a.id?' on':'')+'" onclick="A.cmp('+a.id+')"><span><b>'+fmt(a.date)+'</b> · '+aLabel(a)+'</span><button class="del" onclick="event.stopPropagation();A.load('+a.id+')">übernehmen</button><button class="del" title="Als Datei, auch im bisherigen Tool lesbar" onclick="event.stopPropagation();A.copyCode('+a.id+')">Datei</button><button class="del" onclick="A.del('+a.id+',event)">löschen</button></div>').join('')+'</div>':'<p class="muted" style="margin:0">Noch keine Einschätzung gespeichert.</p>')+
- '</div>'+oldBlock(def,true)+'</div></div>'}
+ '</div>'+styleBlock()+oldBlock(def,true)+'</div></div>'}
 
 function pFragen(){const i=UI.qsf,sug=qsug(i);
  return head('Fragenkatalog','Jede Aussage beschreibt einen Gegenstand aus dem Standardfeld. Gewählt wird die Reflexionsstufe, auf der dieser Gegenstand bisher bearbeitet wurde. Der Mittelwert ergibt einen Vorschlag für das Standardfeld.','<button class="btn sec" onclick="A.go(\'#stand\')">Zur Selbsteinschätzung</button>')+
@@ -344,18 +363,31 @@ function pFragen(){const i=UI.qsf,sug=qsug(i);
  '<div class="note flex" style="justify-content:space-between">'+(sug===null?'<span>Noch keine Aussage eingeschätzt.</span>':'<span>Vorschlag für Standardfeld '+(i+1)+': <b>'+sug+' '+LBL[sug]+'</b> (aktuell gewählt: '+fv(S.draft[i])+(Number.isInteger(S.draft[i])?' '+LBL[S.draft[i]]:'')+')</span><button class="btn small" onclick="A.qtake('+i+')">Vorschlag übernehmen</button>')+'</div>'+
  '<div class="flex" style="justify-content:space-between">'+(i>0?'<button class="btn sec" onclick="A.qsf('+(i-1)+')">← Standardfeld '+i+'</button>':'<span></span>')+(i<9?'<button class="btn" onclick="A.qsf('+(i+1)+')">Standardfeld '+(i+2)+' →</button>':'<button class="btn" onclick="A.go(\'#stand\')">Fertig: zur Selbsteinschätzung</button>')+'</div></div>'}
 
-function pEval(){if(!UI.evB)UI.evB=S.current||'2.1';const b=UI.evB,o=evalOpts(),list=sorted(),[v,n]=evPair(b);
- const sel=(which,curA)=>'<select onchange="A.evSel(\''+which+'\',this.value)"><option value="">bitte wählen</option>'+list.map(a=>'<option value="'+a.id+'"'+(curA&&curA.id===a.id?' selected':'')+'>'+esc(aFull(a))+'</option>').join('')+'</select>';
+function pEval(){if(!UI.evB)UI.evB=S.current||'2.1';const b=UI.evB,list=sorted(),[v,n]=evPair(b);UI.evD=UI.evD||{};
+ const ph=!v?'vor':(!n||UI.evEdit===b)?'nach':null;const key=b+ph;
+ if(ph&&!UI.evD[key])UI.evD[key]=(ph==='nach'?(n||v).vals:(S.draft)).slice();const d=ph?UI.evD[key]:null;
+ let o=null;if(v&&ph==='nach')o={mode:'eval',view:UI.view,before:v.vals,after:d,legend:[[VOR,'Beginn'],[GAIN(),'dazugewonnen']]};
+ else if(v&&n)o=evalOpts();
+ const step=ph==='vor'?1:ph==='nach'?2:3;
+ const steps=['Beginn','Ende','Vergleich'].map((l,k)=>'<span class="'+(step===k+1?'on':'')+'">'+(k+1)+' '+l+'</span>').join('');
  let left;
- if(o){left='<div class="card chart">'+chart(o)+xbtn('eval:'+b)+'</div>'}
- else left='<div class="card"><h3>Noch kein Vergleich möglich</h3><p class="muted">Für den Vergleich braucht es zwei gespeicherte Einschätzungen, zum Beispiel zu Beginn und am Ende von Beitrag '+b+'. Rechts lassen sich auch beliebige gespeicherte Einschätzungen auswählen.</p><button class="btn" onclick="A.go(\'#stand\')">Zur Selbsteinschätzung</button></div>';
- let ch='';if(o){const rows=o.after.map((a,i)=>({i,d:a-o.before[i]})).filter(r=>r.d!==0).sort((x,y)=>y.d-x.d);
-  ch=rows.length?rows.map(r=>'<div class="flex" style="gap:8px;font-size:13px;flex-wrap:nowrap"><b style="color:var(--navy);width:44px;flex:none">SF '+(r.i+1)+'</b><span style="flex:1">'+esc(NAMES[r.i])+'</span><span>'+fv(o.before[r.i])+' → '+fv(o.after[r.i])+'</span><b style="color:'+(r.d>0?'#A8520A':'#5A5D66')+';width:28px;text-align:right">'+(r.d>0?'+':'')+fv(r.d)+'</b></div>').join(''):'<p class="muted" style="margin:0">Keine Veränderung zwischen den beiden Einschätzungen.</p>'}
- return head('Was hat sich verändert?','Evaluation zum Beitrag: Einschätzung vorher und nachher im Vergleich.','<div class="seg">'+BEI.map(x=>'<button class="'+(x===b?'on':'')+'" onclick="A.evB(\''+x+'\')">Beitrag '+x+'</button>').join('')+'</div>'+viewSeg())+
- '<div class="layout">'+left+'<div class="col">'+
- '<div class="card"><h3>Einschätzungen für Beitrag '+b+'</h3><div class="col" style="gap:8px"><label class="muted">Vorher<br>'+sel('vorher',v)+'</label><label class="muted">Nachher<br>'+sel('nachher',n)+'</label></div></div>'+
- (o?'<div class="card"><h3>Veränderungen</h3><div class="col" style="gap:6px">'+ch+'</div></div>':'')+
+ if(o)left='<div class="card chart">'+(ph?'<p class="muted" style="margin:0 0 4px;text-align:center">Vorschau, wird beim Speichern übernommen</p>':'')+chart(o)+(ph?'':xbtn('eval:'+b))+'</div>';
+ else left='<div class="card chart"><p class="muted" style="margin:0 0 4px;text-align:center">Vorschau: Einschätzung zu Beginn von Beitrag '+b+'</p>'+chart({mode:'self',view:UI.view,vals:d,legend:[[MAIN(),'Beginn']]})+'</div>';
+ const rows=ph?NAMES.map((nm,i)=>'<div class="row"><div class="nm"><b>Standardfeld '+(i+1)+'</b> · '+esc(nm)+(ph==='nach'&&d[i]!==v.vals[i]?' <b style="color:#A8520A">('+(d[i]>v.vals[i]?'+':'')+fv(d[i]-v.vals[i])+')</b>':'')+'</div>'+lvButtons(d[i],x=>'A.evSet(\''+key+'\','+i+','+x+')')+'</div>').join(''):'';
+ let entry='';
+ if(ph==='vor')entry='<div class="card"><h3>Schritt 1: Einschätzung zu Beginn von Beitrag '+b+'</h3><p class="muted" style="margin-top:0">Wie tief wurde in den Standardfeldern bisher reflektiert? Vorausgefüllt mit der letzten Eingabe unter «Wo stehe ich?».</p><div class="rows">'+rows+'</div>'+
+  '<div class="flex" style="margin-top:12px"><input type="date" id="evdate" value="'+today()+'"><button class="btn" onclick="A.evSave(\'vor\')">Als «Beginn Beitrag '+b+'» speichern</button></div></div>';
+ if(ph==='nach')entry='<div class="card"><h3>Schritt 2: Einschätzung am Ende von Beitrag '+b+'</h3><p class="muted" style="margin-top:0">Vorausgefüllt mit der Einschätzung vom '+fmt(v.date)+'. Nur ändern, was sich verändert hat; die Grafik zeigt den Vergleich sofort.</p><div class="rows">'+rows+'</div>'+
+  '<div class="flex" style="margin-top:12px"><input type="date" id="evdate" value="'+today()+'"><button class="btn" onclick="A.evSave(\'nach\')">Als «Ende Beitrag '+b+'» speichern</button>'+(UI.evEdit===b?'<button class="btn sec" onclick="A.evCancel()">Abbrechen</button>':'')+'</div></div>';
+ let ch='';if(o&&!ph){const r2=o.after.map((a,i)=>({i,d:a-o.before[i]})).filter(r=>r.d!==0).sort((x,y)=>y.d-x.d);
+  ch='<div class="card"><h3>Veränderungen</h3><div class="col" style="gap:6px">'+(r2.length?r2.map(r=>'<div class="flex" style="gap:8px;font-size:13px;flex-wrap:nowrap"><b style="color:var(--navy);width:44px;flex:none">SF '+(r.i+1)+'</b><span style="flex:1">'+esc(NAMES[r.i])+'</span><span>'+fv(o.before[r.i])+' → '+fv(o.after[r.i])+'</span><b style="color:'+(r.d>0?'#A8520A':'#5A5D66')+';width:30px;text-align:right">'+(r.d>0?'+':'')+fv(r.d)+'</b></div>').join(''):'<p class="muted" style="margin:0">Keine Veränderung zwischen den beiden Einschätzungen.</p>')+
+  '</div><p class="muted" style="margin:10px 0 0">Beginn: '+fmt(o.v.date)+' · Ende: '+fmt(o.n.date)+' · <button class="back" onclick="A.evEdit()">Ende neu einschätzen</button></p></div>'}
+ const sel=(which,curA)=>'<select onchange="A.evSel(\''+which+'\',this.value)"><option value="">automatisch</option>'+list.map(a=>'<option value="'+a.id+'"'+(S.beitraege[b][which]===a.id?' selected':'')+'>'+esc(aFull(a))+'</option>').join('')+'</select>';
+ return head('Was hat sich verändert?','Evaluation in drei Schritten: Einschätzung zu Beginn, Einschätzung am Ende, Vergleich.','<div class="seg">'+BEI.map(x=>'<button class="'+(x===b?'on':'')+'" onclick="A.evB(\''+x+'\')">Beitrag '+x+'</button>').join('')+'</div>'+viewSeg())+
+ '<div class="steps" style="margin-bottom:14px">'+steps+'</div>'+
+ '<div class="layout">'+left+'<div class="col">'+entry+ch+
  '<div class="card"><h3>Mit welchen Standardfeldern befasst sich Beitrag '+b+'?</h3>'+chipRow(b)+'<p class="muted" style="margin:8px 0 0">Einmal klicken: Nebenbezug. Zweimal: Hauptbezug. Dreimal: zurücksetzen.</p></div>'+
+ (list.length?'<details class="card"><summary style="font-size:14px">Andere gespeicherte Einschätzungen verwenden</summary><div class="col" style="gap:8px;margin-top:10px"><label class="muted">Beginn<br>'+sel('vorher')+'</label><label class="muted">Ende<br>'+sel('nachher')+'</label></div></details>':'')+
  oldBlock((v?'nach|':'vor|')+b,false)+'</div></div>'}
 
 function pUeber(){const c=counts();const focus=c.map((k,i)=>({k,i})).filter(x=>x.k>0).sort((a,b)=>b.k-a.k);
