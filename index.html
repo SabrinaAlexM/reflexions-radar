@@ -80,7 +80,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:16px;
 .timeline div{background:var(--soft);border-radius:3px;padding:12px}
 .timeline div.k{background:var(--navy);color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:3px;font-size:14px;display:none;z-index:9}
-textarea{width:100%;border:1px solid var(--line);border-radius:2px;padding:8px 10px;font:400 13px Consolas,monospace}
+textarea{width:100%;border:1px solid var(--line);border-radius:2px;padding:8px 10px;font:400 14px Arial,Helvetica,sans-serif}
 .topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .topbar .links{display:flex;gap:16px;flex-wrap:wrap}
 table.vals{border-collapse:collapse;width:100%;font-size:12px}
@@ -183,7 +183,7 @@ function labels(cy,compact){let o='';if(compact){NAMES.forEach((n,i)=>{const deg
  const y0=s<-0.5?y-h+14:(s>0.5?y+16:y-h/2+15);const anc=Math.abs(c)<0.2?'middle':(c>0?'start':'end');
  o+='<text x="'+x.toFixed(1)+'" text-anchor="'+anc+'" font-family="Arial, Helvetica, sans-serif">'+lines.map((t,j)=>'<tspan x="'+x.toFixed(1)+'" y="'+(y0+j*20).toFixed(1)+'" font-size="'+(j?16:17)+'" font-weight="'+(j?400:700)+'" fill="'+(j?'#1C1C1E':NAVY)+'">'+esc(t)+'</tspan>').join('')+'</text>'});return o}
 /* opts: {mode:'self'|'eval'|'count', view, vals, cmp, before, after, title, legend:[[color,text,line?]]} */
-function chart(o){const top=o.title?92:0,cy=top+405,H=top+880;let g='';
+function chart(o){const top=0,cy=top+405,H=top+880;let g='';
  const ringNote='Ringe von innen nach aussen: 1 Beschreiben · 2 Beschreibende Reflexion · 3 Dialogische Reflexion · 4 Kritischer Diskurs';
  if(o.view==='kuchen'||o.mode==='count'){
   const ring=r=>{const p=[];for(let i=0;i<10;i++)p.push(f(pt(cy,-108+36*i,r)));return 'M'+p.join(' L')+' Z'};
@@ -210,8 +210,7 @@ function chart(o){const top=o.title?92:0,cy=top+405,H=top+880;let g='';
   lg+='<text x="'+(x+28)+'" y="'+(H-50)+'" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#3A3A3F">'+esc(it[1])+'</text>';x+=40+it[1].length*7.6});
  if(o.mode!=='count')lg+='<text x="'+CX+'" y="'+(H-20)+'" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#4A4A4F">'+ringNote+'</text>';
  else lg+='<text x="'+CX+'" y="'+(H-20)+'" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#4A4A4F">Ein Ring pro Beitrag, in dem das Standardfeld im Fokus stand (Hauptbezug)</text>';
- const sub2=(S.name?S.name+' · ':'')+'Reflexions-Radar · '+fmt(today());
- const tt=o.title?'<text x="30" y="42" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="'+NAVY+'">'+esc(o.title)+'</text><text x="30" y="70" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#5A5D66">'+esc(sub2)+'</text>':'';
+ const tt='';
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+H+'" width="960" height="'+H+'" role="img" aria-label="Diagramm der zehn Standardfelder"><rect width="960" height="'+H+'" fill="#FFFFFF"/>'+tt+g+lg+'</svg>';
  return compact?svg+'<div class="sflist">'+NAMES.map((n,i)=>'<div><b>SF '+(i+1)+'</b> '+esc(n)+'</div>').join('')+'</div>':svg}
 function mini(marks){let g='';const c=75,r=50;
@@ -220,11 +219,12 @@ function mini(marks){let g='';const c=75,r=50;
   g+='<path d="M'+c+' '+c+' L'+(c+r*Math.cos(a0)).toFixed(1)+' '+(c+r*Math.sin(a0)).toFixed(1)+' L'+(c+r*Math.cos(a1)).toFixed(1)+' '+(c+r*Math.sin(a1)).toFixed(1)+' Z" fill="'+fill+'" stroke="#2B2B30" stroke-width="0.8"/>';
   const am=(-90+36*i)*Math.PI/180;g+='<text x="'+(c+64*Math.cos(am)).toFixed(1)+'" y="'+(c+64*Math.sin(am)+4).toFixed(1)+'" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="'+NAVY+'">'+(i+1)+'</text>'}
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" role="img" aria-label="Standardfelder im Beitrag">'+g+'</svg>'}
-function raster(svg,scale){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+function raster(svg,scale){return new Promise((res,rej)=>{const img=new Image();const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  img.onload=()=>{const vb=svg.match(/viewBox="0 0 (\d+) (\d+)"/);const w=Math.round(+vb[1]*scale),h=Math.round(+vb[2]*scale);const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(cv)};img.onerror=rej;img.src=url})}
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);res(cv)};img.onerror=rej;img.src=url})}
 const toBlob=(cv,type)=>new Promise(r=>cv.toBlob(r,type,0.92));
-function dlBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+let CDL=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{CDL=d}).catch(()=>{})}catch(e){}
+function dlBlob(b,name){if(CDL){CDL.save({filename:name,data:b}).catch(()=>{});return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function pdfFrom(imgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
  const n=imgs.length,N=2+3*n,W=595.28,H=841.89,m=34;const obj=(id,body)=>{offs[id]=len;push(id+' 0 obj\n');body.forEach(push);push('\nendobj\n')};
  push('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);
@@ -236,25 +236,27 @@ function pdfFrom(imgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;co
   obj(x,['<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\nstream\n',im.bytes,'\nendstream'])});
  const xs=len;let xr='xref\n0 '+(N+1)+'\n0000000000 65535 f \n';for(let id=1;id<=N;id++)xr+=String(offs[id]).padStart(10,'0')+' 00000 n \n';
  push(xr+'trailer\n<< /Size '+(N+1)+' /Root 1 0 R >>\nstartxref\n'+xs+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
-function tableSvg(){const l=sorted();const rh=30,top=92,w0=330,cw=(960-30-w0-30)/10;let g='';const T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" font-family="Arial, Helvetica, sans-serif" font-size="'+((o&&o.s)||14)+'" font-weight="'+((o&&o.b)?700:400)+'" fill="'+((o&&o.c)||'#1C1C1E')+'" text-anchor="'+((o&&o.a)||'start')+'">'+esc(t)+'</text>';
+function tableSvg(){const l=sorted();const rh=30,top=20,w0=330,cw=(960-30-w0-30)/10;let g='';const T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" font-family="Arial, Helvetica, sans-serif" font-size="'+((o&&o.s)||14)+'" font-weight="'+((o&&o.b)?700:400)+'" fill="'+((o&&o.c)||'#1C1C1E')+'" text-anchor="'+((o&&o.a)||'start')+'">'+esc(t)+'</text>';
  g+='<rect x="30" y="'+top+'" width="900" height="'+rh+'" fill="#EEF0F6"/>'+T(38,top+20,'Einschätzung',{b:1,c:NAVY});
  for(let i=0;i<10;i++)g+=T(30+w0+cw*i+cw/2,top+20,'SF '+(i+1),{b:1,c:NAVY,a:'middle'});
  l.forEach((a,k)=>{const y=top+rh*(k+1);g+='<line x1="30" x2="930" y1="'+(y+rh)+'" y2="'+(y+rh)+'" stroke="#D5D8E2"/>'+T(38,y+20,aFull(a));a.vals.forEach((v,i)=>g+=T(30+w0+cw*i+cw/2,y+20,fv(v),{a:'middle'}))});
  let y=top+rh*(l.length+1)+40;g+=T(30,y,'Standardfelder',{b:1,c:NAVY});NAMES.forEach((n,i)=>g+=T(30,y+24*(i+1),'SF '+(i+1)+'  '+n,{s:13}));
  y+=24*11+16;g+=T(30,y,'Stufen: 0 Keine Erfahrung · 1 Beschreiben · 2 Beschreibende Reflexion · 3 Dialogische Reflexion · 4 Kritischer Diskurs',{s:13,c:'#4A4A4F'});
  const H=y+30;const sub2=(S.name?S.name+' · ':'')+'Reflexions-Radar · '+fmt(today());
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+H+'" width="960" height="'+H+'"><rect width="960" height="'+H+'" fill="#fff"/>'+T(30,42,'Alle gespeicherten Einschätzungen',{s:24,b:1,c:NAVY})+T(30,70,sub2,{s:15,c:'#5A5D66'})+g+'</svg>'}
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+H+'" width="960" height="'+H+'"><rect width="960" height="'+H+'" fill="#fff"/>'+g+'</svg>'}
 function expItems(){const it=[['stand','Aktuelle Selbsteinschätzung','Selbsteinschaetzung']];
  BEI.forEach(b=>{const[v,n]=evPair(b);if(v&&n)it.push(['eval:'+b,'Evaluation Beitrag '+b,'Evaluation_Beitrag_'+b])});
  it.push(['gesamt','Portfolio-Überblick (Raster)','Portfolio-Ueberblick']);if(devOpts())it.push(['entw','Entwicklung seit dem Start','Entwicklung']);
- if(S.assessments.length)it.push(['tabelle','Tabelle aller Einschätzungen','Tabelle_Einschaetzungen']);return it}
+ if(S.assessments.length)it.push(['tabelle','Tabelle aller Einschätzungen','Tabelle_Einschaetzungen']);
+ if(BEI.some(b=>bInfo(b).some(Boolean)))it.push(['beitraege','Meine Beiträge (Titel, Fragestellungen, Thesen)','Meine_Beitraege']);return it}
 function itemSvg(k){if(k==='live'){const b=evBase();return chart(liveOpts('Veränderung seit '+fmt(b.date)+' · '+aLabel(b)))}
  if(k==='stand')return chart(selfOpts('Selbsteinschätzung'));
  if(k.startsWith('eval:')){const b=k.slice(5),[v,n]=evPair(b);const lg=[[LIGHT(GAIN()),'vorher'],[GAIN(),'dazugewonnen']];if(UI.view==='kuchen'&&v.vals.some((x,i)=>x>n.vals[i]))lg.push(['#E3E5EC','tiefer eingeschätzt']);
   return chart({mode:'eval',view:UI.view,before:v.vals,after:n.vals,legend:lg,title:'Evaluation Beitrag '+b+' · vorher '+fmt(v.date)+', nachher '+fmt(n.date)})}
  if(k==='gesamt')return matrixSvg('Portfolio-Überblick · Standardfelder pro Beitrag');
  if(k==='entw'){const o=devOpts();return chart(Object.assign(o,{title:'Entwicklung seit dem Start · '+o.sub}))}
- if(k==='tabelle')return tableSvg()}
+ if(k==='tabelle')return tableSvg();
+ if(k==='beitraege')return beitraegeSvg()}
 async function doExport(keys,fmtx){const items=expItems().concat([['live','Veränderung','Veraenderung']]).filter(x=>keys.includes(x[0]));if(!items.length){toast('Bitte mindestens einen Inhalt wählen.');return}
  const pre=(S.name?slug(S.name)+'_':'');toast('Export wird erstellt …');
  try{if(fmtx==='pdf'){const imgs=[];for(const it of items){const cv=await raster(itemSvg(it[0]),2);const bl=await toBlob(cv,'image/jpeg');imgs.push({w:cv.width,h:cv.height,bytes:new Uint8Array(await bl.arrayBuffer())})}
@@ -292,7 +294,7 @@ const A={
   addAssess(p.vals,oldDate(p.date),document.getElementById('oldanlass').value);save();render();toast('Einschätzung vom '+fmt(oldDate(p.date))+' gespeichert.')},
  print(){window.print()},
  setName(v){S.name=v;save()},
- exportFile(){UI.menu=false;const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reflexions-radar_'+today()+'.json';a.click();toast('Portfolio-Datei gespeichert.')},
+ exportFile(){UI.menu=false;const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});dlBlob(blob,'reflexions-radar_'+today()+'.json');toast('Portfolio-Datei gespeichert.')},
  importFile(){UI.menu=false;document.getElementById('file').click()},
  reset(){if(confirm('Alle Daten in diesem Browser löschen? Vorher die Portfolio-Datei sichern.')){S=fresh();save();location.hash='#start';render()}},
  dl(k,f){doExport([k],f)},
@@ -301,6 +303,7 @@ const A={
  exAll(on){expItems().forEach(x=>{UI.ex=UI.ex||{};UI.ex[x[0]]=on});render()},
  exGo(){const ks=expItems().map(x=>x[0]).filter(k=>UI.ex&&UI.ex[k]);doExport(ks,UI.exFmt||'jpeg')},
  openExport(k){UI.menu=false;UI.ex={};if(k)UI.ex[k]=true;else expItems().forEach(x=>UI.ex[x[0]]=true);location.hash='#export'},
+ bset(b,k,v){S.beitraege[b][k]=v;save()},
  mainC(c){ST().main=c;save();render()},
  perOpen(){UI.stOpen=true;render();setTimeout(()=>{const e=document.getElementById('perblock');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50)},
  prof(k,v){S[k]=v;save()},
@@ -378,7 +381,7 @@ function styleBlock(){const st=ST();const t=UI.stT==null?0:UI.stT;const cur=t<0?
  '<div class="flex" style="margin-top:8px"><button class="back" onclick="A.stC(null)">Standardfeld '+(t+1)+' zurücksetzen</button><button class="back" onclick="A.stReset()">alle Farben zurücksetzen</button></div></details>'}
 function oldBlock(def,withTake){return '<details class="card noprint"'+(UI.oldOpen?' open':'')+' ontoggle="UI.oldOpen=this.open"><summary style="font-size:14px">Einschätzung aus dem bisherigen Reflexions-Radar</summary>'+
  '<p class="muted">Gespeicherte Datei aus dem bisherigen Tool laden oder den Text-Code einfügen, etwa <code>{"r":[2.5,1.5,…],"d":"12.3.2026"}</code>. Halbe Werte wie 2.5 bleiben erhalten. Zuerst den Anlass wählen.</p>'+
- '<textarea id="oldcode" rows="3" placeholder="Gespeicherten Text hier einfügen…"></textarea>'+
+ '<textarea id="oldcode" rows="3"></textarea>'+
  '<div class="flex" style="margin-top:8px"><select id="oldanlass">'+anlassOpts(def)+'</select><button class="btn small" onclick="A.oldFile()">Datei laden</button><button class="btn sec small" onclick="A.oldSave()">Eingefügten Code speichern</button>'+(withTake?'<button class="btn sec small" onclick="A.oldTake()">In die Eingabe übernehmen</button>':'')+'</div>'+
  (withTake?'<p class="muted" style="margin:10px 0 0">Umgekehrt: <button class="back" onclick="A.copyCode()">aktuelle Eingabe als Datei für das bisherige Tool speichern</button></p>':'')+'</details>'}
 
@@ -446,21 +449,21 @@ function pEval(){const list=sorted(),b=evBase();
  '<details class="card"'+(UI.bzOpen?' open':'')+' ontoggle="UI.bzOpen=this.open"><summary style="font-size:14px">Mit welchen Standardfeldern befasst sich der Beitrag?</summary><div class="seg" style="margin:10px 0">'+BEI.map(x=>bsel(0,x)).join('')+'</div>'+chipRow(UI.evB)+'<p class="muted" style="margin:8px 0 0">'+BZHINT+'</p></details>'+
  oldBlock(def,false)+'</div></div>'}
 
-function matrixHtml(){return '<div class="mx"><div class="mxh"></div>'+BEI.map(b=>'<div class="mxh">'+b+'</div>').join('')+
+function matrixHtml(){return '<div class="mx"><div class="mxh"></div>'+BEI.map(b=>'<div class="mxh" title="'+esc(S.beitraege[b].title||'')+'">'+b+'</div>').join('')+
  NAMES.map((n,i)=>'<div class="mxn"><b>SF '+(i+1)+'</b> <span>'+esc(n)+'</span></div>'+BEI.map(b=>{const m=S.beitraege[b].marks[i];return '<div class="mxc" title="Beitrag '+b+'" style="background:'+(m===2?MAIN():m===1?LIGHT(MAIN()):'#FFFFFF')+'"></div>'}).join('')).join('')+'</div>'+
  '<div class="legend" style="margin-top:10px"><span><i style="background:'+MAIN()+'"></i>Hauptbezug</span><span><i style="background:'+LIGHT(MAIN())+'"></i>Nebenbezug</span></div>'}
-function matrixSvg(title){const top=title?100:20,rh=58,nw=520,cw=95,x0=30;let g='';const T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" font-family="Arial, Helvetica, sans-serif" font-size="'+((o&&o.s)||15)+'" font-weight="'+((o&&o.b)?700:400)+'" fill="'+((o&&o.c)||'#1C1C1E')+'" text-anchor="'+((o&&o.a)||'start')+'">'+esc(t)+'</text>';
+function matrixSvg(title){const top=20,rh=58,nw=520,cw=95,x0=30;let g='';const T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" font-family="Arial, Helvetica, sans-serif" font-size="'+((o&&o.s)||15)+'" font-weight="'+((o&&o.b)?700:400)+'" fill="'+((o&&o.c)||'#1C1C1E')+'" text-anchor="'+((o&&o.a)||'start')+'">'+esc(t)+'</text>';
  BEI.map((b,k)=>{g+=T(x0+nw+cw*k+cw/2,top+20,'Beitrag '+b,{b:1,c:NAVY,a:'middle',s:15});if(S.beitraege[b].title)g+=T(x0+nw+cw*k+cw/2,top+38,S.beitraege[b].title.slice(0,14),{s:11,a:'middle',c:'#5A5D66'})});
  NAMES.forEach((n,i)=>{const y=top+50+i*rh;g+=T(x0,y+20,'Standardfeld '+(i+1),{b:1,c:NAVY,s:14});wrap(n,66).forEach((ln,q)=>g+=T(x0,y+37+q*15,ln,{s:12,c:'#3A3A3F'}));
   BEI.forEach((b,k)=>{const m=S.beitraege[b].marks[i];g+='<rect x="'+(x0+nw+cw*k+6)+'" y="'+(y+5)+'" width="'+(cw-12)+'" height="'+(rh-10)+'" fill="'+(m===2?MAIN():m===1?LIGHT(MAIN()):'#FFFFFF')+'" stroke="#C9CBD3"/>'})});
  const ly=top+50+10*rh+30;g+='<rect x="'+x0+'" y="'+(ly-13)+'" width="20" height="14" fill="'+MAIN()+'"/>'+T(x0+28,ly,'Hauptbezug')+'<rect x="'+(x0+150)+'" y="'+(ly-13)+'" width="20" height="14" fill="'+LIGHT(MAIN())+'" stroke="#C9CBD3"/>'+T(x0+178,ly,'Nebenbezug');
  const H=ly+30,sub2=(S.name?S.name+' · ':'')+'Reflexions-Radar · '+fmt(today());
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+H+'" width="960" height="'+H+'"><rect width="960" height="'+H+'" fill="#fff"/>'+(title?T(30,42,title,{s:24,b:1,c:NAVY})+T(30,70,sub2,{s:15,c:'#5A5D66'}):'')+g+'</svg>'}
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+H+'" width="960" height="'+H+'"><rect width="960" height="'+H+'" fill="#fff"/>'+g+'</svg>'}
 function pUeber(){const c=counts();const focus=c.map((k,i)=>({k,i})).filter(x=>x.k>0).sort((a,b)=>b.k-a.k);
  const neben=NAMES.map((_,i)=>BEI.some(b=>S.beitraege[b].marks[i]===1));
  const kaum=c.map((k,i)=>({k,i})).filter(x=>x.k===0);const d=devOpts();
  return head('Was habe ich bearbeitet?','Portfolio-Überblick für das Kolloquium: welche Standardfelder in den Beiträgen im Fokus standen und welche noch kaum vorkommen.','')+
- '<div class="layout"><div class="card"><h3>Welche Standardfelder kamen in welchem Beitrag vor?</h3>'+matrixHtml()+xbtn('gesamt')+'<details style="margin-top:12px"><summary style="font-size:14px">Bezüge bearbeiten</summary><div class="seg" style="margin:10px 0">'+BEI.map(x=>'<button class="'+((UI.evB||S.current||'2.1')===x?'on':'')+'" onclick="A.evB(\''+x+'\')">'+x+'</button>').join('')+'</div>'+chipRow(UI.evB||S.current||'2.1')+'<p class="muted" style="margin:8px 0 0">'+BZHINT+'</p></details></div>'+
+ '<div class="layout"><div class="card"><h3>Welche Standardfelder kamen in welchem Beitrag vor?</h3>'+matrixHtml()+xbtn('gesamt')+'<details style="margin-top:12px"'+(UI.bzEd?' open':'')+' ontoggle="UI.bzEd=this.open"><summary style="font-size:14px">Bezüge bearbeiten</summary><div class="seg" style="margin:10px 0">'+BEI.map(x=>'<button class="'+((UI.evB||S.current||'2.1')===x?'on':'')+'" onclick="A.evB(\''+x+'\')">'+x+'</button>').join('')+'</div>'+chipRow(UI.evB||S.current||'2.1')+'<p class="muted" style="margin:8px 0 0">'+BZHINT+'</p></details></div>'+
  '<div class="col"><div class="card"><h3>Standardfelder pro Beitrag</h3><div class="minis">'+BEI.map(b=>'<div>'+mini(S.beitraege[b].marks)+'<div style="font-weight:700;color:var(--navy);font-size:14px">Beitrag '+b+'</div><div class="muted">'+esc(S.beitraege[b].title||'')+'</div></div>').join('')+'</div>'+
  '<div class="legend" style="margin-top:10px"><span><i style="background:'+MAIN()+'"></i>Hauptbezug</span><span><i style="background:'+LIGHT(MAIN())+'"></i>Nebenbezug</span></div>'+
  '<p class="muted" style="margin:10px 0 0">Bezüge im Raster unter «Bezüge bearbeiten» markieren.</p></div>'+
@@ -470,7 +473,7 @@ function pUeber(){const c=counts();const focus=c.map((k,i)=>({k,i})).filter(x=>x
  (d?'<div class="layout"><div class="card chart">'+chart(d)+xbtn('entw')+'</div><div class="card"><h3>'+esc(aFull(d.v))+'<br>bis '+esc(aFull(d.n))+'</h3><p class="muted">Diese Grafik zeigt die Entwicklung über das ganze Portfolio. Für einzelne Beiträge gibt es die Evaluation unter «Was hat sich verändert?».</p></div></div>':'<div class="card"><p class="muted" style="margin:0">Sobald zwei Einschätzungen gespeichert sind, erscheint hier der Vergleich.</p></div>')}
 
 const LOCALNOTE='<div class="note" style="display:flex;gap:10px;align-items:flex-start"><b style="font-size:18px;line-height:1">i</b><span><b>Alles bleibt auf diesem Gerät.</b> Profil und Einschätzungen werden nur in diesem Browser gespeichert, nicht auf einem Server und ohne Konto. Wer das Gerät oder den Browser wechselt oder den Verlauf löscht, braucht die Portfolio-Datei als Sicherung.</span></div>';
-function profFields(){const cur=S.current;return '<label class="col muted" style="gap:6px">Name (freiwillig, erscheint auf den exportierten Grafiken)<input type="text" value="'+esc(S.name||'')+'" oninput="A.prof(\'name\',this.value)" placeholder="z. B. Maria Muster" style="max-width:360px"></label>'+
+function profFields(){const cur=S.current;return '<label class="col muted" style="gap:6px">Name (freiwillig)<input type="text" value="'+esc(S.name||'')+'" oninput="A.prof(\'name\',this.value)" style="max-width:360px"></label>'+
  '<div class="col" style="gap:6px"><span class="muted">An welchem Beitrag wird gerade gearbeitet?</span><div class="g4">'+
  BEI.map(b=>'<button class="bbtn'+(cur===b?' on':'')+'" style="padding:12px;font-size:17px" onclick="A.current(\''+b+'\')">Beitrag '+b+'<small>'+(b<'3'?'2. Studienjahr':'3. Studienjahr')+'</small></button>').join('')+'</div></div>'+
  '<div class="col" style="gap:6px"><span class="muted">Farbe für die Grafiken</span><div class="flex" style="gap:6px">'+swatches(ST().main||NAVY,c=>'A.mainC(\''+c+'\')')+custom(ST().main||NAVY,'A.mainC(this.value)')+'</div></div>'}
@@ -492,8 +495,28 @@ function pWillkommen(){const st=UI.ob||1,cur=S.current;const idx=cur?BEI.indexOf
   '<div class="note">Tipp: Nach jeder Einschätzung die Portfolio-Datei speichern (oben auf jeder Seite).</div>';
   next='<button class="btn sec" onclick="A.onb('+(past.length?3:2)+')">← Zurück</button><span class="flex"><button class="btn sec" onclick="A.onbDone(\'#start\')">Zum Start</button><button class="btn" onclick="A.onbDone(\'#stand\')">Erste Einschätzung machen</button></span>'}
  return '<div class="top"><div><div class="kicker">E-Portfolio · Studiengang Primarstufe</div></div>'+dots+'</div><div class="card col" style="gap:18px;max-width:980px">'+body+'<div class="flex" style="justify-content:space-between;margin-top:6px">'+next+'</div></div>'}
+function bInfo(b){const x=S.beitraege[b];return [x.title||'',x.leit||'',x.fokus||'',x.thesen||'']}
+function myBeitraege(){return '<div class="card col"><h3 style="margin:0">Meine Beiträge</h3><p class="muted" style="margin:0">Titel bzw. Thema und Standardfeld-Bezüge jedes Beitrags festhalten. Leit- und Fokusfrage sowie die Thesen sind freiwillig.</p><p class="muted" style="margin:0">'+BZHINT+'</p>'+
+ BEI.map(b=>{const x=S.beitraege[b];const hb=x.marks.map((m,i)=>m===2?'SF '+(i+1):null).filter(Boolean);
+  return '<div class="q col" style="gap:8px"><div class="flex" style="justify-content:space-between"><b style="color:var(--navy);font-size:16px">Beitrag '+b+'</b></div>'+
+  '<label class="col muted" style="gap:4px">Titel / Thema<input type="text" value="'+esc(x.title||'')+'" oninput="A.bset(\''+b+'\',\'title\',this.value)"></label>'+
+  '<div class="col" style="gap:4px"><span class="muted">Standardfeld-Bezüge</span>'+chipRow(b)+'</div>'+
+  '<details'+((UI.bOpen||{})[b]?' open':'')+' ontoggle="(UI.bOpen=UI.bOpen||{})[\''+b+'\']=this.open"><summary style="font-size:13px">Fragestellung'+(b>='3'?' und Thesen':'')+' (freiwillig)</summary><div class="col" style="gap:8px;margin-top:8px">'+
+  '<label class="col muted" style="gap:4px">Leitfrage<textarea rows="2" oninput="A.bset(\''+b+'\',\'leit\',this.value)">'+esc(x.leit||'')+'</textarea></label>'+
+  '<label class="col muted" style="gap:4px">Fokusfrage<textarea rows="2" oninput="A.bset(\''+b+'\',\'fokus\',this.value)">'+esc(x.fokus||'')+'</textarea></label>'+
+  (b>='3'?'<label class="col muted" style="gap:4px">Thesen<textarea rows="4" oninput="A.bset(\''+b+'\',\'thesen\',this.value)">'+esc(x.thesen||'')+'</textarea></label>':'')+
+  '</div></details></div>'}).join('')+
+ '<div class="flex"><button class="btn sec small" onclick="A.dl(\'beitraege\',\'pdf\')">Übersicht als PDF</button><button class="btn sec small" onclick="A.dl(\'beitraege\',\'jpeg\')">Als JPEG</button></div></div>'}
+function beitraegeSvg(){let y=30,g='';const T=(x,yy,t,o)=>'<text x="'+x+'" y="'+yy+'" font-family="Arial, Helvetica, sans-serif" font-size="'+((o&&o.s)||15)+'" font-weight="'+((o&&o.b)?700:400)+'" fill="'+((o&&o.c)||'#1C1C1E')+'">'+esc(t)+'</text>';
+ const para=(lab,txt)=>{if(!txt)return;g+=T(30,y,lab,{s:13,b:1,c:'#5A5D66'});y+=20;txt.split('\n').forEach(line=>wrap(line,100).forEach(l=>{g+=T(30,y,l,{s:15});y+=21}));y+=6};
+ BEI.forEach(b=>{const x=S.beitraege[b];const hb=x.marks.map((m,i)=>m===2?'SF '+(i+1):null).filter(Boolean),nb=x.marks.map((m,i)=>m===1?'SF '+(i+1):null).filter(Boolean);
+  g+='<rect x="30" y="'+(y-4)+'" width="900" height="3" fill="'+MAIN()+'"/>';y+=26;
+  g+=T(30,y,'Beitrag '+b+(x.title?' · '+x.title:''),{s:20,b:1,c:NAVY});y+=26;
+  if(hb.length||nb.length){g+=T(30,y,(hb.length?'Hauptbezug: '+hb.join(', '):'')+(hb.length&&nb.length?'   ':'')+(nb.length?'Nebenbezug: '+nb.join(', '):''),{s:14,c:'#3A3A3F'});y+=26}
+  para('Leitfrage',x.leit);para('Fokusfrage',x.fokus);para('Thesen',x.thesen);y+=18});
+ const H=y+10;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+H+'" width="960" height="'+H+'"><rect width="960" height="'+H+'" fill="#fff"/>'+g+'</svg>'}
 function pProfil(){return head('Profil','Persönliche Einstellungen für dieses Gerät.')+
- '<div class="layout"><div class="card col" style="gap:18px">'+profFields()+'</div>'+
+ '<div class="layout"><div class="col"><div class="card col" style="gap:18px">'+profFields()+'</div>'+myBeitraege()+'</div>'+
  '<div class="col">'+LOCALNOTE+'<div class="card col"><h3 style="margin:0">Sichern und übertragen</h3><div class="flex"><button class="btn sec small" onclick="A.exportFile()">Portfolio-Datei speichern</button><button class="btn sec small" onclick="A.importFile()">Portfolio-Datei laden</button></div>'+
  '<p class="muted" style="margin:0">Gespeichert: '+S.assessments.length+' Einschätzung'+(S.assessments.length===1?'':'en')+'.</p></div>'+
  '<div class="card col"><h3 style="margin:0">Weiteres</h3><button class="back" onclick="A.onbAgain()">Einführung nochmals ansehen</button><button class="back" style="color:#8A1F1F" onclick="A.reset()">Alle Daten in diesem Browser löschen</button></div></div></div>'}
@@ -506,7 +529,7 @@ function pExport(){const it=expItems();if(!UI.ex){UI.ex={};it.forEach(x=>UI.ex[x
  '<div class="flex"><button class="back" onclick="A.exAll(true)">alle auswählen</button><button class="back" onclick="A.exAll(false)">keine</button></div>'+
  (it.length<3?'<p class="muted" style="margin:0">Evaluationen erscheinen hier, sobald zu einem Beitrag eine Einschätzung vorher und nachher gespeichert ist.</p>':'')+
  '<h3 style="margin:8px 0 0">2 Format</h3><div class="grid3">'+fbtn('jpeg','JPEG','ein Bild pro Inhalt, z. B. für Word oder das E-Portfolio')+fbtn('pdf','PDF','alles in einer Datei, eine Seite pro Inhalt')+fbtn('png','PNG','wie JPEG, verlustfrei')+'</div>'+
- '<label class="flex muted">Name auf den Grafiken (freiwillig)<input type="text" style="min-width:220px" value="'+esc(S.name||'')+'" oninput="A.setName(this.value)"></label>'+
+ 
  '<div><button class="btn" onclick="A.exGo()">Exportieren</button></div>'+
  '<p class="muted" style="margin:0">Darstellung (Spider oder Kuchendiagramm) oben rechts wählen. Bei mehreren Bildern fragt der Browser eventuell, ob mehrere Downloads erlaubt sind.</p></div>'+
  '<div class="col"><div class="card"><h3>Daten sichern</h3><p class="muted" style="margin-top:0">Die Portfolio-Datei enthält alles und lässt sich später oder auf einem anderen Gerät wieder laden.</p><div class="flex"><button class="btn sec small" onclick="A.exportFile()">Portfolio-Datei speichern</button><button class="btn sec small" onclick="A.importFile()">Portfolio-Datei laden</button></div></div>'+
